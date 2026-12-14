@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0b">
+<title>Catálogo | Tenis Square</title>
+<meta name="description" content="Catálogo de tenis Jordan, Nike, Adidas, Puma y Louis Vuitton en Tenis Square, Bogotá.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<main>
+  <section class="page-head"><div class="wrap">
+    <div class="crumbs"><a href="index.html">Inicio</a> / Catálogo</div>
+    <h1 id="title">Catálogo</h1>
+    <p id="sub">Encuentra tu par por marca, estilo, talla o precio. Si no ves tu talla, escríbenos: la conseguimos.</p>
+  </div></section>
+
+  <div class="wrap shop">
+    <aside class="filters" id="filters" aria-label="Filtros">
+      <div class="row"><h3>Filtros</h3><div><button class="link-btn" id="clear">Limpiar</button><button class="icon-btn ghost fbtn" id="closeF" aria-label="Cerrar filtros"></button></div></div>
+      <div class="fgroup"><h4>Mostrar</h4><div class="checks">
+        <label><input type="checkbox" id="fSale"> Solo ofertas</label>
+        <label><input type="checkbox" id="fNew"> Solo lo nuevo</label>
+      </div></div>
+      <div class="fgroup"><h4>Marca</h4><div class="checks" id="fBrand"></div></div>
+      <div class="fgroup"><h4>Estilo</h4><div class="checks" id="fStyle"></div></div>
+      <div class="fgroup"><h4>Talla (COL)</h4><div class="size-grid" id="fSize"></div></div>
+      <div class="fgroup"><h4>Precio máximo: <span id="maxLbl"></span></h4><input type="range" id="fMax" step="10000" aria-label="Precio máximo"></div>
+      <button class="btn btn-p fbtn" id="applyF">Ver resultados</button>
+    </aside>
+    <div class="veil" id="fveil"></div>
+
+    <section>
+      <div class="quick-brands" id="qb"></div>
+      <div class="toolbar">
+        <div class="search-in-page"><span id="sIcon"></span><input id="q" type="search" placeholder="Buscar modelo, marca o color" aria-label="Buscar en el catálogo"></div>
+        <div class="row" style="gap:8px">
+          <button class="btn btn-o fbtn" id="openF" style="min-height:48px;padding:0 18px"></button>
+          <select class="select" id="sort" aria-label="Ordenar">
+            <option value="dest">Destacados</option><option value="nuevo">Lo nuevo</option>
+            <option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="off">Mayor descuento</option><option value="az">Nombre A-Z</option>
+          </select>
+          <div class="density" role="group" aria-label="Tamaño de la cuadrícula"><button data-cols="2" aria-pressed="false">2</button><button data-cols="3" aria-pressed="true">3</button><button data-cols="4" aria-pressed="false">4</button></div>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid cols-3" id="grid"></div>
+      <div class="more" id="more"></div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/products.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const { P, I, $, $$, card, money, price, pct, esc, slug, match, CONFIG } = TS;
+  const PAGE = 12;
+  const MARCAS = [...new Set(P.map(p => p.marca))].sort();
+  const ESTILOS = ['Caña alta', 'Caña baja'];
+  const MAX = Math.ceil(Math.max(...P.map(p => p.precio)) / 10000) * 10000;
+  const st = { b: new Set(), e: new Set(), t: null, max: MAX, sale: false, nuevo: false, q: '', sort: 'dest', shown: PAGE };
+
+  $('#sIcon').outerHTML = I.search;
+  $('#openF').innerHTML = I.filter + ' Filtros';
+  $('#closeF').innerHTML = I.close;
+  $('#fBrand').innerHTML = MARCAS.map(m => `<label><input type="checkbox" value="${esc(m)}" data-b> ${esc(m)} <span class="n">${P.filter(p => p.marca === m).length}</span></label>`).join('');
+  $('#fStyle').innerHTML = ESTILOS.map(e => `<label><input type="checkbox" value="${e}" data-e> ${e} <span class="n">${P.filter(p => p.estilo === e).length}</span></label>`).join('');
+  $('#fSize').innerHTML = CONFIG.tallas.map(t => `<button class="sz" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
+  $('#qb').innerHTML = `<button class="chip" data-qb="">Todo</button>` + MARCAS.map(m => `<button class="chip" data-qb="${esc(m)}">${esc(m)}</button>`).join('');
+  const r = $('#fMax'); r.min = 100000; r.max = MAX; r.value = MAX;
+  try { const c = localStorage.getItem('ts-cols'); if (c) setCols(c); } catch (e) {}
+
+  function fromHash() {
+    const h = location.hash.slice(1);
+    st.b.clear(); st.e.clear(); st.sale = st.nuevo = false;
+    if (h === 'ofertas') st.sale = true;
+    else if (h === 'nuevo') st.nuevo = true;
+    else if (h === 'cana-alta') st.e.add('Caña alta');
+    else if (h === 'cana-baja') st.e.add('Caña baja');
+    else if (h === 'buscar') { let q = ''; try { q = sessionStorage.getItem('ts-q') || ''; sessionStorage.removeItem('ts-q'); } catch (e) {} st.q = q; $('#q').value = q; setTimeout(() => $('#q').focus(), 100); }
+    else { const m = MARCAS.find(m => slug(m) === h); if (m) st.b.add(m); }
+  }
+  function list() {
+    let L = P.filter(p => (!st.b.size || st.b.has(p.marca)) && (!st.e.size || st.e.has(p.estilo)) && (!st.t || p.tallas.includes(st.t)) &&
+      price(p) <= st.max && (!st.sale || p.oferta) && (!st.nuevo || p.nuevo) && (!st.q || match(p, st.q)));
+    const S = { asc: (a, b) => price(a) - price(b), desc: (a, b) => price(b) - price(a), off: (a, b) => pct(b) - pct(a), az: (a, b) => a.nombre.localeCompare(b.nombre), nuevo: (a, b) => (b.nuevo ? 1 : 0) - (a.nuevo ? 1 : 0) };
+    if (S[st.sort]) L = [...L].sort(S[st.sort]);
+    return L;
+  }
+  function sync() {
+    $$('[data-b]').forEach(c => c.checked = st.b.has(c.value));
+    $$('[data-e]').forEach(c => c.checked = st.e.has(c.value));
+    $$('#fSize [data-t]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === st.t));
+    $('#fSale').checked = st.sale; $('#fNew').checked = st.nuevo;
+    r.value = st.max; $('#maxLbl').textContent = money(st.max);
+    $$('[data-qb]').forEach(c => c.setAttribute('aria-pressed', c.dataset.qb ? st.b.size === 1 && st.b.has(c.dataset.qb) : !st.b.size));
+  }
+  function render(reset = true) {
+    if (reset) st.shown = PAGE;
+    const L = list();
+    const title = st.sale ? 'Ofertas' : st.nuevo ? 'Lo nuevo' : st.b.size === 1 ? [...st.b][0] : st.e.size === 1 ? [...st.e][0] : st.q ? `"${st.q}"` : 'Catálogo';
+    $('#title').textContent = title; document.title = title.replace(/"/g, '') + ' | Tenis Square';
+    const chips = [...[...st.b].map(b => ['b', b, b]), ...[...st.e].map(e => ['e', e, e]), st.t ? ['t', st.t, 'Talla ' + st.t] : null,
+      st.sale ? ['sale', 1, 'Ofertas'] : null, st.nuevo ? ['nuevo', 1, 'Nuevo'] : null, st.max < MAX ? ['max', 1, 'Hasta ' + money(st.max)] : null, st.q ? ['q', 1, 'Búsqueda: ' + st.q] : null].filter(Boolean);
+    $('#chips').innerHTML = `<span class="muted small" style="align-self:center">${L.length} ${L.length === 1 ? 'modelo' : 'modelos'}</span>` + chips.map(([k, v, l]) => `<button class="chip x" data-k="${k}" data-v="${esc(v)}">${esc(l)} ✕</button>`).join('');
+    $('#grid').innerHTML = L.length ? L.slice(0, st.shown).map(card).join('') :
+      `<div class="empty" style="grid-column:1/-1"><h3>No encontramos ese par</h3><p>Prueba quitando filtros, o escríbenos y te lo conseguimos.</p>
+       <a class="btn btn-wa" href="${TS.wa('Hola Tenis Square 👋 Estoy buscando: ' + (st.q || 'un modelo que no vi en el catálogo'))}">${I.wa} Pedir por WhatsApp</a></div>`;
+    const n = Math.min(st.shown, L.length);
+    $('#more').innerHTML = L.length > PAGE || n < L.length ? `<span class="muted small">Viendo ${n} de ${L.length}</span><div class="progress"><i style="width:${n / L.length * 100}%"></i></div>${n < L.length ? '<button class="btn btn-o" id="loadMore">Cargar más</button>' : ''}` : '';
+  }
+  const go = () => { sync(); render(); };
+  function setCols(c) { $('#grid').className = 'grid cols-' + c; $$('[data-cols]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cols === String(c))); try { localStorage.setItem('ts-cols', c); } catch (e) {} }
+
+  $('#filters').addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-b]')) t.checked ? st.b.add(t.value) : st.b.delete(t.value);
+    if (t.matches('[data-e]')) t.checked ? st.e.add(t.value) : st.e.delete(t.value);
+    if (t.id === 'fSale') st.sale = t.checked;
+    if (t.id === 'fNew') st.nuevo = t.checked;
+    go();
+  });
+  r.addEventListener('input', () => { st.max = +r.value; go(); });
+  $('#fSize').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; st.t = st.t === +b.dataset.t ? null : +b.dataset.t; go(); });
+  $('#qb').addEventListener('click', e => { const c = e.target.closest('[data-qb]'); if (!c) return; st.b = new Set(c.dataset.qb ? [c.dataset.qb] : []); go(); });
+  $('#chips').addEventListener('click', e => {
+    const c = e.target.closest('[data-k]'); if (!c) return; const { k, v } = c.dataset;
+    if (k === 'b') st.b.delete(v); if (k === 'e') st.e.delete(v); if (k === 't') st.t = null;
+    if (k === 'sale') st.sale = false; if (k === 'nuevo') st.nuevo = false; if (k === 'max') st.max = MAX; if (k === 'q') { st.q = ''; $('#q').value = ''; }
+    go();
+  });
+  $('#more').addEventListener('click', e => { if (e.target.id === 'loadMore') { st.shown += PAGE; render(false); } });
+  $('#clear').onclick = () => { st.b.clear(); st.e.clear(); st.t = null; st.max = MAX; st.sale = st.nuevo = false; st.q = ''; $('#q').value = ''; go(); };
+  let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim(); render(); }, 120); });
+  $('#sort').addEventListener('change', e => { st.sort = e.target.value; render(); });
+  $$('[data-cols]').forEach(b => b.onclick = () => setCols(b.dataset.cols));
+  const F = $('#filters'), V = $('#fveil'), toggle = on => { F.classList.toggle('on', on); V.classList.toggle('on', on); };
+  $('#openF').onclick = () => toggle(true); $('#applyF').onclick = () => toggle(false); $('#closeF').onclick = () => toggle(false); V.onclick = () => toggle(false);
+  window.addEventListener('hashchange', () => { fromHash(); go(); });
+  fromHash(); go();
+}
+</script>
+</body>
+</html>

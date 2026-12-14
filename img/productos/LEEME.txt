@@ -1,0 +1,1 @@
+Pon aqui las fotos de tus tenis y agregalas en assets/products.js en "fotos".
