@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0b">
+<title>Favoritos | Tenis Square</title>
+<meta name="description" content="Tus tenis favoritos en Tenis Square.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<main>
+  <section class="page-head"><div class="wrap">
+    <div class="crumbs"><a href="index.html">Inicio</a> / Favoritos</div>
+    <h1>Favoritos</h1>
+    <p>Los pares que guardaste con el corazón. Se quedan en este navegador para que los encuentres cuando vuelvas.</p>
+  </div></section>
+  <div class="wrap band" style="padding-top:32px"><div class="grid cols-4" id="favs"></div></div>
+</main>
+<script src="assets/products.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const { $, byId, card, P } = TS;
+  const render = () => {
+    const L = TS.favs.map(byId).filter(Boolean);
+    $('#favs').innerHTML = L.length ? L.map(card).join('') : `<div class="empty" style="grid-column:1/-1"><h3>Aún no tienes favoritos</h3><p>Toca el corazón de cualquier par para guardarlo aquí.</p><a class="btn btn-p" href="catalogo.html">Explorar catálogo</a></div>`;
+  };
+  document.addEventListener('favs', render);
+  render();
+}
+</script>
+</body>
+</html>

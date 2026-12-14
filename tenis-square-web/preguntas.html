@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda | Tenis Square</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<main>
+<section class="page-head"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Inicio</a> / Ayuda</div>
+  <h1>Preguntas frecuentes</h1>
+  <p>Todo lo que necesitas saber sobre pedidos, envíos, pagos, tallas y cambios.</p>
+</div></section>
+
+<section class="wrap prose">
+  <h2 id="pedidos">Pedidos</h2>
+  <details><summary>¿Cómo hago un pedido?</summary><div class="body">Escoge tu par en el catálogo, elige la talla y agrégalo a tu bolsa. Desde la bolsa envías el pedido por WhatsApp y te confirmamos disponibilidad, envío y forma de pago.</div></details>
+  <details><summary>¿Tengo que crear una cuenta?</summary><div class="body">No. Todo el pedido se hace por WhatsApp, sin registros ni contraseñas.</div></details>
+  <details><summary>¿Puedo pedir un modelo que no está en la página?</summary><div class="body">Sí. Escríbenos con el modelo y la talla y te decimos si lo podemos conseguir.</div></details>
+  <details><summary>¿Me pueden mandar fotos o video del par?</summary><div class="body">Claro. Pídenos por WhatsApp fotos o video en tiempo real antes de comprar.</div></details>
+
+  <h2 id="envios">Envíos y pagos</h2>
+  <details open><summary>¿Hacen envíos a toda Colombia?</summary><div class="body">Sí. Enviamos a cualquier ciudad del país por transportadora. El costo y el tiempo de entrega dependen de la ciudad; te los confirmamos por chat antes de pagar.</div></details>
+  <details><summary>¿Puedo pagar contra entrega?</summary><div class="body">Sí, en Bogotá pagas cuando recibes tu par.</div></details>
+  <details><summary>¿Qué medios de pago reciben?</summary><div class="body">Para envíos fuera de Bogotá te compartimos por WhatsApp los medios de pago disponibles al confirmar tu pedido.</div></details>
+  <details><summary>¿Cómo sé dónde va mi pedido?</summary><div class="body">Cuando lo despachamos te enviamos el número de guía para que lo sigas en la página de la transportadora.</div></details>
+
+  <h2 id="tallas">Guía de tallas</h2>
+  <p>Mide tu pie del talón a la punta del dedo más largo, de pie y al final del día. Busca tu medida en la tabla. Si estás entre dos tallas, escoge la más grande o escríbenos y te asesoramos según el modelo.</p>
+  <div class="scroll"><table class="sizes-t"><thead><tr><th>Talla COL</th><th>US hombre</th><th>US mujer</th><th>Largo del pie (cm)</th></tr></thead><tbody id="tt"></tbody></table></div>
+  <p style="margin-top:10px;font-size:14px">La tabla es una guía general: cada marca y modelo puede variar un poco.</p>
+
+  <h2 id="cambios">Cambios</h2>
+  <details><summary>¿Puedo cambiar la talla?</summary><div class="body">Sí, según disponibilidad. El par debe estar sin uso, limpio y con su caja. Escríbenos por WhatsApp y te explicamos el proceso. Revisa los <a href="terminos.html">términos y condiciones</a>.</div></details>
+  <details><summary>¿Quién paga el envío del cambio?</summary><div class="body">Te lo confirmamos por WhatsApp según el caso y tu ciudad.</div></details>
+
+  <div class="notice" style="margin-top:36px">¿No encontraste tu respuesta? <a href="contacto.html">Escríbenos</a> y te ayudamos.</div>
+</section>
+</main>
+<script src="assets/products.js"></script>
+<script src="assets/app.js"></script>
+<script>{
+const rows=[[35,'4','5','22.5'],[36,'4.5','5.5','23'],[37,'5.5','6.5','23.5'],[38,'6','7','24'],[39,'7','8','25'],[40,'7.5','8.5','25.5'],[41,'8.5','9.5','26.5'],[42,'9','10','27'],[43,'10','11','28']];
+document.getElementById('tt').innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const h=location.hash.slice(1);if(h){const d=document.getElementById(h);if(d){let n=d.nextElementSibling;if(n&&n.tagName==='DETAILS')n.open=true;}}
+}</script>
+</body>
+</html>
